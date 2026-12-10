@@ -1,5 +1,5 @@
 import { BONUS_URL, WHEEL_SECTORS, STAGES } from './data.js';
-import { createAudioHaptics } from './audio-haptics.js?v=3';
+import { createAudioHaptics } from './audio-haptics.js?v=4';
 import { createWheelSeal } from './wheel-seal.js?v=2';
 
 const audioHaptics = createAudioHaptics();
@@ -115,6 +115,16 @@ function populateFinale() {
   });
 }
 
+function triggerImpact(el) {
+  if (!el) return;
+  el.classList.remove('is-impact');
+  void el.offsetWidth;
+  el.classList.add('is-impact');
+  const cleanup = () => el.classList.remove('is-impact');
+  el.addEventListener('animationend', cleanup, { once: true });
+  window.setTimeout(cleanup, 350);
+}
+
 const wheelSeal = createWheelSeal({
   wheelSvg,
   rotorGroupId: 'wheel-rotor',
@@ -124,6 +134,7 @@ const wheelSeal = createWheelSeal({
   audioHaptics,
   onSealComplete(stage) {
     audioHaptics.playQuestionLand();
+    triggerImpact(screens.wheel);
     updateStageSegments(currentStageIndex, true);
     animateLuck(currentLuck + stage.luckGain);
 
@@ -173,6 +184,7 @@ btnNextStage.addEventListener('click', () => {
   } else {
     populateFinale();
     showScreen('finale');
+    triggerImpact(screens.finale);
     audioHaptics.playFinale();
   }
 });

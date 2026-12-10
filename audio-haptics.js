@@ -169,6 +169,8 @@ export function createAudioHaptics() {
     },
 
     playSealComplete() {
+      // Reserve ~245ms so the first spin sector click doesn't cancel the seal-lock pattern
+      lastSectorVibAt = performance.now() + 180;
       vibrate([45, 35, 95]);
       const ctx = ensureContext();
       if (!ctx) return;
