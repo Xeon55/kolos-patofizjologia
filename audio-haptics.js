@@ -5,6 +5,29 @@
 export function createAudioHaptics() {
   let audioCtx = null;
   let muted = false;
+  let lastSectorVibAt = 0;
+  let iosSwitchLabel = null;
+
+  function triggerIosTaptic() {
+    try {
+      if (!document.body) return;
+      if (!iosSwitchLabel) {
+        iosSwitchLabel = document.createElement('label');
+        iosSwitchLabel.setAttribute('aria-hidden', 'true');
+        iosSwitchLabel.style.cssText =
+          'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden;';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.setAttribute('switch', '');
+        input.tabIndex = -1;
+        iosSwitchLabel.appendChild(input);
+        document.body.appendChild(iosSwitchLabel);
+      }
+      iosSwitchLabel.click();
+    } catch {
+      // Ignore if DOM/switch is unavailable
+    }
+  }
 
   function ensureContext() {
     if (muted) return null;
@@ -25,7 +48,11 @@ export function createAudioHaptics() {
 
   function vibrate(pattern) {
     try {
-      navigator.vibrate?.(pattern);
+      if (typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      } else {
+        triggerIosTaptic();
+      }
     } catch {
       // Ignore environments without vibration support
     }
@@ -113,8 +140,15 @@ export function createAudioHaptics() {
       ensureContext();
     },
 
+    playTap() {
+      vibrate(35);
+      const ctx = ensureContext();
+      if (!ctx) return;
+      playClickBurst(ctx, ctx.currentTime, 660, 0.025, 0.06);
+    },
+
     playRatchetTick(stepIndex = 0) {
-      vibrate(12);
+      vibrate(25);
       const ctx = ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -123,7 +157,11 @@ export function createAudioHaptics() {
     },
 
     playSectorClick() {
-      vibrate(12);
+      const nowMs = performance.now();
+      if (nowMs - lastSectorVibAt >= 65) {
+        lastSectorVibAt = nowMs;
+        vibrate(22);
+      }
       const ctx = ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -131,7 +169,7 @@ export function createAudioHaptics() {
     },
 
     playSealComplete() {
-      vibrate([40, 30, 80]);
+      vibrate([45, 35, 95]);
       const ctx = ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -142,8 +180,19 @@ export function createAudioHaptics() {
       });
     },
 
+    playQuestionLand() {
+      vibrate([90, 50, 180]);
+      const ctx = ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const chord = [440.0, 587.33, 739.99];
+      chord.forEach((freq, idx) => {
+        playBrassNote(ctx, now + idx * 0.04, freq, 0.65, 0.075);
+      });
+    },
+
     playFinale() {
-      vibrate([60, 40, 60, 40, 140]);
+      vibrate([100, 50, 120, 50, 180, 60, 360]);
       const ctx = ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;

@@ -1,5 +1,5 @@
 import { BONUS_URL, WHEEL_SECTORS, STAGES } from './data.js';
-import { createAudioHaptics } from './audio-haptics.js';
+import { createAudioHaptics } from './audio-haptics.js?v=3';
 import { createWheelSeal } from './wheel-seal.js?v=2';
 
 const audioHaptics = createAudioHaptics();
@@ -123,6 +123,7 @@ const wheelSeal = createWheelSeal({
   sectors: WHEEL_SECTORS,
   audioHaptics,
   onSealComplete(stage) {
+    audioHaptics.playQuestionLand();
     updateStageSegments(currentStageIndex, true);
     animateLuck(currentLuck + stage.luckGain);
 
@@ -159,11 +160,13 @@ btnSound.addEventListener('click', () => {
 
 btnStart.addEventListener('click', () => {
   audioHaptics.unlock();
+  audioHaptics.playTap();
   showScreen('wheel');
   loadStage(0);
 });
 
 btnNextStage.addEventListener('click', () => {
+  audioHaptics.playTap();
   questionModal.hidden = true;
   if (currentStageIndex + 1 < STAGES.length) {
     loadStage(currentStageIndex + 1);
