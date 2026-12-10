@@ -1,6 +1,6 @@
 import { BONUS_URL, WHEEL_SECTORS, STAGES } from './data.js';
 import { createAudioHaptics } from './audio-haptics.js';
-import { createWheelSeal } from './wheel-seal.js';
+import { createWheelSeal } from './wheel-seal.js?v=2';
 
 const audioHaptics = createAudioHaptics();
 

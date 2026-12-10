@@ -72,9 +72,11 @@ export function createWheelSeal({
   let rubberLine = null;
   let nodeGroups = [];
   let hitButtons = [];
+  let sectorLabels = [];
 
   function renderWheel() {
     wheelSvg.replaceChildren();
+    sectorLabels = [];
 
     // Outer brass bezel ring
     const bezelGroup = createSvgEl('g', { class: 'wheel-bezel' });
@@ -169,24 +171,24 @@ export function createWheelSeal({
         );
       }
 
-      // Tangential label placed cleanly inside sector
+      // Tangential label placed cleanly inside sector; orientation stays upright dynamically
       const labelPos = polarToCartesian(WHEEL_CX, WHEEL_CY, 148, centerDeg);
-      const flipBottom = centerDeg > 90 && centerDeg < 270;
-      const textRotation = flipBottom ? centerDeg + 180 : centerDeg;
+      const xStr = labelPos.x.toFixed(2);
+      const yStr = labelPos.y.toFixed(2);
 
       const labelEl = createSvgEl('text', {
-        x: labelPos.x.toFixed(2),
-        y: labelPos.y.toFixed(2),
+        x: xStr,
+        y: yStr,
         'text-anchor': 'middle',
         'dominant-baseline': 'central',
         fill: sector.isTarget ? '#1F6F54' : '#1D1B18',
         'font-family': "Georgia, 'Times New Roman', serif",
-        'font-size': sector.shortLabel.length > 10 ? 10.5 : 11.5,
+        'font-size': sector.shortLabel.length > 10 ? 11 : 12.5,
         'font-weight': sector.isTarget ? 700 : 600,
-        transform: `rotate(${textRotation} ${labelPos.x.toFixed(2)} ${labelPos.y.toFixed(2)})`,
       });
       labelEl.textContent = sector.shortLabel;
       sectorGroup.appendChild(labelEl);
+      sectorLabels.push({ el: labelEl, centerDeg, x: xStr, y: yStr, flipped: null });
 
       rotorGroup.appendChild(sectorGroup);
     });
@@ -246,12 +248,25 @@ export function createWheelSeal({
     applyRotorTransform(currentAngle, false);
   }
 
+  function updateLabelOrientations(angleDeg) {
+    for (const item of sectorLabels) {
+      const screenDeg = (((item.centerDeg + angleDeg) % 360) + 360) % 360;
+      const shouldFlip = screenDeg > 90 && screenDeg < 270;
+      if (item.flipped !== shouldFlip) {
+        item.flipped = shouldFlip;
+        const rot = shouldFlip ? item.centerDeg + 180 : item.centerDeg;
+        item.el.setAttribute('transform', `rotate(${rot} ${item.x} ${item.y})`);
+      }
+    }
+  }
+
   function applyRotorTransform(angleDeg, useWindTransition) {
     if (!rotorGroup) return;
     rotorGroup.style.transition = useWindTransition
       ? 'transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1)'
       : 'none';
     rotorGroup.style.transform = `rotate(${angleDeg}deg)`;
+    updateLabelOrientations(angleDeg);
   }
 
   function triggerNeedleTick() {
