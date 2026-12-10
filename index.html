@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Кодування на зданий колос — Патофізіологія</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css?v=1">
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+  <header id="hud-topbar">
+    <div class="hud-left">
+      <span id="hud-status-dot" aria-hidden="true"></span>
+      <span id="hud-subject">Кохана Анюся</span>
+    </div>
+    <div class="hud-right">
+      <div class="hud-metric">
+        <span class="hud-metric-label">УДАЧА</span>
+        <span id="hud-luck-value">100%</span>
+      </div>
+      <button
+        id="btn-sound"
+        class="sound-btn"
+        type="button"
+        aria-label="Увімкнути або вимкнути звук"
+        aria-pressed="false"
+      >🔊</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="screen-start" class="screen is-active">
+      <div class="grimoire-cover">
+        <div class="grimoire-badge">МЕДИЧНИЙ ГРІМУАР • ПАТОФІЗІОЛОГІЯ</div>
+        <h1 class="hero-title">Кодування на зданий колос</h1>
+        <p class="hero-subtitle">Патофізіологія • 3 відкриті питання</p>
+      </div>
+
+      <div class="topics-panel">
+        <div class="topics-label">ЦІЛЬОВІ ТЕМИ</div>
+        <div class="topics-chips">
+          <span class="topic-chip">Nadczynność tarczycy</span>
+          <span class="topic-chip">Cukrzyca typu 2</span>
+          <span class="topic-chip">Prolaktynoma / База</span>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start" class="seal-btn" type="button">ВІДКРИТИ ГРІМУАР</button>
+        <p class="start-hint">Натисни, щоб завести механізм печаток</p>
+      </div>
+    </section>
+
+    <section id="screen-wheel" class="screen">
+      <div class="stage-header">
+        <div class="stage-meta">
+          <span id="stage-step-label">ПЕЧАТКА 1 / 3 • ТРИКУТНИК</span>
+          <span id="stage-luck-badge">+2900%</span>
+        </div>
+        <div class="stage-segments">
+          <span class="stage-seg" data-stage="0"></span>
+          <span class="stage-seg" data-stage="1"></span>
+          <span class="stage-seg" data-stage="2"></span>
+        </div>
+        <p id="stage-instruction" class="stage-instruction">З'єднай 1 → 2 → 3 → 1, щоб завести колесо</p>
+      </div>
+
+      <div class="wheel-stage">
+        <div id="wheel-needle" class="wheel-needle" aria-hidden="true">
+          <svg viewBox="0 0 28 36" width="28" height="36" fill="none">
+            <defs>
+              <linearGradient id="needle-brass" x1="14" y1="0" x2="14" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f6d887"/>
+                <stop offset="55%" stop-color="#d4a24c"/>
+                <stop offset="100%" stop-color="#8a5f1e"/>
+              </linearGradient>
+            </defs>
+            <path d="M14 35L3 8C2.2 5.9 3.7 3.5 6 3.5H22C24.3 3.5 25.8 5.9 25 8L14 35Z" fill="url(#needle-brass)" stroke="#fff3cf" stroke-width="1.4"/>
+            <circle cx="14" cy="10" r="3" fill="#2b1d09" stroke="#f6d887" stroke-width="1.2"/>
+          </svg>
+        </div>
+
+        <div id="wheel-container" class="wheel-container">
+          <svg id="mech-wheel" viewBox="0 0 420 420" role="img" aria-label="Механічне колесо патофізіології"></svg>
+          <div id="seal-pad" class="seal-pad"></div>
+        </div>
+      </div>
+
+      <div id="question-modal" class="question-modal" hidden>
+        <div class="question-card">
+          <div class="q-card-head">
+            <span id="q-stamp" class="q-stamp">ЗАФІКСОВАНО ✓</span>
+            <span id="q-luck-gain" class="q-luck-gain">+2900% УДАЧІ</span>
+          </div>
+          <h2 id="q-topic" class="q-topic"></h2>
+          <p id="q-text" class="q-text"></p>
+          <button id="btn-next-stage" class="seal-btn seal-btn--emerald" type="button">НАСТУПНА ПЕЧАТКА →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-finale" class="screen">
+      <div class="finale-header">
+        <div class="grimoire-badge grimoire-badge--success">КОДУВАННЯ ЗАВЕРШЕНО • 100%</div>
+        <h2 class="finale-title">Колос здано на 5!</h2>
+      </div>
+
+      <div class="finale-luck-card">
+        <span id="finale-luck" class="finale-luck-value">9999%</span>
+        <span class="finale-luck-label">УДАЧА НА КОЛОСІ</span>
+      </div>
+
+      <ul id="finale-list" class="finale-list"></ul>
+
+      <div class="finale-message-card">
+        <p>Анюсь, усі 3 відкриті питання закодовано на ідеальне повторення! Голова світла, патофізіологія під контролем — спокійно заходь і забирай свою п'ятірку!</p>
+        <div class="bun-bonus">🥐 Булочка-бонус активована для найрозумнішої!</div>
+      </div>
+
+      <a
+        id="btn-bonus"
+        class="bonus-btn"
+        href="https://www.youtube.com/watch?v=oPqaWFoSBpU"
+        target="_blank"
+        rel="noopener noreferrer"
+      >ОТРИМАТИ СЕКРЕТНИЙ БОНУС 🎁</a>
+    </section>
+  </main>
+</body>
+</html>
